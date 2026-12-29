@@ -78,3 +78,12 @@ build.ninja
 # VS Code
 .vscode/
 !.vscode/extensions.json
+
+# CV tests: compiled programs and output images (test images are kept)
+a53/test/cv/*/*_test
+a53/test/cv/display/display
+a53/test/cv/*/*.png
+!a53/test/cv/images/*.png
+
+# Compiled UART app
+a53/uart_app

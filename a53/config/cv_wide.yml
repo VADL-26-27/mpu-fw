@@ -1,0 +1,48 @@
+%YAML:1.0
+---
+# Tuning for the wide (8mm) lens. See CVParams in include/cv/cv.hpp for what each one does.
+
+# Stage 2: Threshold Mask (hue 0-179, saturation and value 0-255)
+hueL: 155
+hueH: 175
+satL: 40
+satH: 255
+valL: 60
+valH: 255
+
+# Stage 3: Mask Cleaning (odd number)
+k: 3
+
+# Stage 5: Area Gate (square pixels)
+areaL: 150
+
+# Stage 6: Color Grade
+# avgHueL/H are distances from hueTarget: 1 at or below L, 0 at or above H
+hueTarget: 165
+avgHueL: 3
+avgHueH: 10
+avgSatL: 40
+avgSatH: 80
+avgHueW: 0.7
+avgSatW: 0.3
+
+# Stage 7: Shape Grade
+# aspect is reversed: 1 at or below aspectL; at or above aspectH the shape grade is 0
+solidL: 0.70
+solidH: 0.95
+rectL: 0.75
+rectH: 0.92
+aspectL: 2.2
+aspectH: 3.5
+cornersL: 3
+cornersH: 5
+cornerEps: 0.04
+solidW: 1
+rectW: 2
+aspectW: 1
+cornersW: 1
+
+# Stage 8: Final Grade
+colorW: 0.8
+shapeW: 0.2
+confL: 0.4
