@@ -4,13 +4,15 @@
 g++ -std=c++17 -Iinclude src/cv/cv.cpp test/cv/final_grade/final_grade_test.cpp \
   -o test/cv/final_grade/final_grade_test $(pkg-config --cflags --libs opencv5)
 
-./test/cv/final_grade/final_grade_test test/cv/images/tarp_25mm_5000ft.png test/cv/final_grade/result.png
+./test/cv/final_grade/final_grade_test test/cv/images/tarp_8mm_5000ft.png test/cv/final_grade/result.png config/cv_wide.yml
 */
-// Usage: final_grade_test <input image> <output image>
+// Usage: final_grade_test <input image> <output image> [params file]
+//   Without a params file, it uses the defaults in cv.hpp (narrow lens).
 //   Fake 1: a circle in the target's pink (right color, wrong shape).
 //   Fake 2: a faded-red square (right shape, wrong color).
 //   Both are placed beside the target in tarp_25mm_5000ft.png.
-//   Drawing: green = detected, red = rejected.
+//   Drawing: green = reached confL, red = rejected. The cross marks the result's center.
+//   With cv_wide.yml the fakes also reach confL, because the wide settings are loose on purpose.
 //   The output image's folder is created if it doesn't exist.
 #include "cv/cv.hpp"
 
@@ -32,8 +34,8 @@ static void print(const char* label, const std::vector<Candidate>& candidates, c
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::fprintf(stderr, "usage: %s <input image> <output image>\n", argv[0]);
+    if (argc != 3 && argc != 4) {
+        std::fprintf(stderr, "usage: %s <input image> <output image> [params file]\n", argv[0]);
         return 1;
     }
 
@@ -47,7 +49,7 @@ int main(int argc, char** argv) {
     cv::circle(bgr, cv::Point(2448, 1225), 35, cv::Scalar(164, 132, 194), cv::FILLED);
     cv::rectangle(bgr, cv::Rect(2630, 1190, 60, 60), cv::Scalar(142, 133, 170), cv::FILLED);
 
-    const CVParams params;  // the defaults in cv.hpp
+    const CVParams params = argc == 4 ? CV_LoadParams(argv[3]) : CVParams();  // defaults if no file
     const cv::Mat hsv = CV_BgrToHsv(bgr);
     const cv::Mat mask = CV_CleanMask(CV_ThresholdMask(hsv, params), params);
     std::vector<Candidate> candidates = CV_AreaGate(CV_ExtractContours(mask), params);

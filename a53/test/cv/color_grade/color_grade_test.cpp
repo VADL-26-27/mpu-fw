@@ -21,8 +21,8 @@ g++ -std=c++17 -Iinclude src/cv/cv.cpp test/cv/color_grade/color_grade_test.cpp 
 #include <opencv2/imgproc.hpp>
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::fprintf(stderr, "usage: %s <input image> <output image>\n", argv[0]);
+    if (argc != 3 && argc != 4) {
+        std::fprintf(stderr, "usage: %s <input image> <output image> [params file]\n", argv[0]);
         return 1;
     }
 
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
     // Fake 1, painted on the camera image: B, G, R = 142, 133, 170 is about H 173, S 55, V 170.
     bgr(cv::Rect(2420, 1190, 60, 60) & frame).setTo(cv::Scalar(142, 133, 170));
 
-    const CVParams params;  // the defaults in cv.hpp
+    const CVParams params = argc == 4 ? CV_LoadParams(argv[3]) : CVParams();   // defaults if no file
     const cv::Mat hsv = CV_BgrToHsv(bgr);
     cv::Mat mask = CV_CleanMask(CV_ThresholdMask(hsv, params), params);
 

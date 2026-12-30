@@ -4,7 +4,6 @@
 g++ -std=c++17 -Iinclude src/cv/cv.cpp test/cv/full_pipeline/full_pipeline_test.cpp \
   -o test/cv/full_pipeline/full_pipeline_test $(pkg-config --cflags --libs opencv5)
 
-./test/cv/full_pipeline/full_pipeline_test test/cv/images/tarp_25mm_5000ft.png config/cv_narrow.yml test/cv/full_pipeline/narrow.png
 ./test/cv/full_pipeline/full_pipeline_test test/cv/images/tarp_8mm_5000ft.png config/cv_wide.yml test/cv/full_pipeline/wide.png
 */
 // Usage: full_pipeline_test <input image> <params file> <output image>
@@ -85,7 +84,8 @@ static int run(int argc, char** argv) {
                     c.corners, c.colorGrade, c.shapeGrade, c.finalGrade);
         const cv::Scalar color = c.finalGrade >= static_cast<float>(params.confL) ? cv::Scalar(0, 255, 0)
                                                                                  : cv::Scalar(0, 0, 255);
-        cv::rectangle(drawing, c.boundingBox, color, 1);
+        // was: cv::rectangle(drawing, c.boundingBox, color, 1);
+        cv::drawContours(drawing, std::vector<std::vector<cv::Point>>{c.contour}, 0, color, 1);
         cv::putText(drawing, cv::format("%.2f", c.finalGrade), c.boundingBox.tl() + cv::Point(0, -5),
                     cv::FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv::LINE_AA);
     }
